@@ -18,6 +18,7 @@ Windows 11 x64 KMDF upper-filter driver that bridges an **ALPS v3 (Pinnacle)** P
 - `HidDescriptor.h` — Windows Precision Touchpad HID Report Descriptor (`64.00 mm × 44.80 mm`, `2000 × 1400` logical range, 2 contacts, `Button Type = 2` discrete, Input Mode, Selective Reporting, 256-byte THQA blob) + HID Mouse collection (`Report ID 6`).
 - `AlpsPtpBridge.inf` — Matches `ACPI\SNYALP0501`, `*ALP0501`, `ACPI\ALP0501`, inherits `msmouse.inf` (`PS2_Inst`), attaches `UpperFilters = "vhf","AlpsPtpBridge"` above `i8042prt`, and sets `EnableWheelDetection = 0`.
 - `install_test_driver.ps1` — Enables `testsigning`, creates/trusts a local self-signed test certificate, signs `.sys` and `.cat`, and installs via `pnputil`.
+- `scripts/` — Pre-signed package installation and diagnostics helpers (`Install_As_Admin.bat`, `Install_Debug_As_Admin.bat`, `install_driver.ps1`, `install_debug_driver.ps1`, `show_diagnostics.ps1`).
 
 ## Prerequisites & Build
 
@@ -32,11 +33,13 @@ msbuild AlpsPtpBridge.sln /p:Configuration=Release /p:Platform=x64
 
 Because Windows 11 x64 enforces Kernel-Mode Code Signing and this project does not ship an EV/Microsoft-attestation-signed binary, **Test Signing mode (`bcdedit /set testsigning on`) and disabled Secure Boot** are required to load locally signed `.sys` builds.
 
-Run PowerShell as Administrator in the repository root:
+Run PowerShell as Administrator in the repository root (if building from source):
 
 ```powershell
 .\install_test_driver.ps1 -Configuration Release
 ```
+
+Or, when installing from a pre-built release archive, run `Install_As_Admin.bat` (or `Install_Debug_As_Admin.bat` for kernel debug logs) as Administrator. Check runtime state afterwards with `scripts\show_diagnostics.ps1`.
 
 Reboot when prompted to activate `testsigning` and start the filter driver.
 
