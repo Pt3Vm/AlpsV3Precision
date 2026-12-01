@@ -1,4 +1,4 @@
-# AlpsPtpBridge
+# AlpsV3Precision
 
 Windows 11 x64 KMDF upper-filter driver that bridges an **ALPS v3 (Pinnacle)** PS/2 touchpad (`ACPI\SNYALP0501` / `*ALP0501` / `ACPI\ALP0501`, tested on **Sony VAIO VPCEJ** with `E6=00 00 64`, `E7=73 02 64`, `EC=88 07 9D`) to a native **Windows Precision Touchpad (PTP)** using Microsoft's **Virtual HID Framework (`vhf.sys`)**.
 
