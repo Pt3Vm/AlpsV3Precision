@@ -1,0 +1,83 @@
+;
+; AlpsPtpBridge.inf
+; ALPS v3 (Pinnacle) PS/2 to Windows Precision Touchpad (VHF) Bridge Driver
+; Target hardware: Sony VAIO VPCEJ (ACPI\SNYALP0501 / *ALP0501 / ACPI\ALP0501)
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Mouse
+ClassGuid   = {4d36e96f-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = AlpsPtpBridge.cat
+DriverVer   = 12/01/2026,1.0.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+AlpsPtpBridge.sys = 1
+
+[Manufacturer]
+%AlpsMfg% = AlpsModels,NTamd64
+
+[AlpsModels.NTamd64]
+%AlpsPtpBridge.DeviceDesc% = AlpsPtpBridge_Inst, ACPI\SNYALP0501
+%AlpsPtpBridge.DeviceDesc% = AlpsPtpBridge_Inst, *ALP0501
+%AlpsPtpBridge.DeviceDesc% = AlpsPtpBridge_Inst, ACPI\ALP0501
+
+;=====================================================================
+; Device Install Section (inherits PS2_Inst from inbox msmouse.inf)
+;=====================================================================
+[AlpsPtpBridge_Inst.NT]
+Include   = msmouse.inf
+Needs     = PS2_Inst
+CopyFiles = AlpsPtpBridge_CopyFiles
+
+[AlpsPtpBridge_CopyFiles]
+AlpsPtpBridge.sys
+
+[AlpsPtpBridge_Inst.NT.HW]
+Include = msmouse.inf
+Needs   = PS2_Inst.HW
+AddReg  = AlpsPtpBridge_Inst.HW.AddReg
+
+[AlpsPtpBridge_Inst.HW.AddReg]
+;
+; Stack order (bottom to top):
+;   ACPI PDO -> i8042prt (FDO) -> vhf (UpperFilter[0]) -> AlpsPtpBridge (UpperFilter[1]) -> mouclass
+; Placing "vhf" directly below "AlpsPtpBridge" ensures VhfCreate() reaches vhf.sys
+; without being blocked by i8042prt, while vhf forwards i8042 internal IOCTLs down.
+; Disable i8042prt wheel detection so PS/2 IntelliMouse knocks don't interfere with ALPS v3.
+;
+HKR,,"UpperFilters",0x00010000,"vhf","AlpsPtpBridge"
+HKR,,"EnableWheelDetection",0x00010001,0
+
+[AlpsPtpBridge_Inst.NT.Services]
+Include    = msmouse.inf
+Needs      = PS2_Inst.Services
+AddService = AlpsPtpBridge,, AlpsPtpBridge_Service_Inst
+
+[AlpsPtpBridge_Service_Inst]
+DisplayName    = %AlpsPtpBridge.SvcDesc%
+ServiceType    = 1 ; SERVICE_KERNEL_DRIVER
+StartType      = 3 ; SERVICE_DEMAND_START
+ErrorControl   = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %13%\AlpsPtpBridge.sys
+
+[AlpsPtpBridge_Inst.NT.Wdf]
+KmdfService = AlpsPtpBridge, AlpsPtpBridge_wdfsect
+
+[AlpsPtpBridge_wdfsect]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+ProviderName              = "AlpsPtpBridge Open Source"
+AlpsMfg                   = "ALPS Electric"
+DiskName                  = "ALPS Precision Touchpad Bridge Installation Disk"
+AlpsPtpBridge.DeviceDesc  = "ALPS v3 Precision Touchpad (VHF Bridge)"
+AlpsPtpBridge.SvcDesc     = "ALPS v3 PS/2 to Precision Touchpad Bridge Service"

@@ -1,0 +1,25 @@
+# Visual Studio / WDK build outputs
+build/
+x64/
+Win32/
+.vs/
+*.user
+*.suo
+*.aps
+*.ncb
+*.opendb
+*.VC.db
+*.tlog
+*.log
+
+# Compiled binaries, catalogs, debug symbols, and local test certificates
+*.sys
+*.cat
+*.pdb
+*.lib
+*.exp
+*.cer
+*.pfx
+
+# Packaged local deployment folder (publish binaries via GitHub Releases instead)
+VAIO_Package/
